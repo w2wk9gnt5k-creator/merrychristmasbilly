@@ -201,6 +201,37 @@ body {
         right: 12px;
     }
 }
+    
+/* Секретное сообщение после открытия подарков */
+
+.secret-message {
+    display: none;
+    width: 100%;
+    padding: 45px 20px 60px;
+    text-align: center;
+    font-family: Georgia, serif;
+    font-size: clamp(20px, 3vw, 30px);
+    line-height: 1.5;
+    color: #59452e;
+    background: #e8d9ba;
+    animation: messageAppear 1s ease;
+}
+
+.secret-message.visible {
+    display: block;
+}
+
+@keyframes messageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 </style>
 </head>
 
@@ -220,7 +251,7 @@ body {
         class="gift-hit"
         id="wraith"
         aria-label="Open Wraith card"
-        onclick="openCard('card-wraith.png')">
+       onclick="openCard('card-wraith.png', 'wraith')">
     </button>
 
     <!-- Зелёный подарок: Spotify -->
@@ -236,10 +267,15 @@ body {
         class="gift-hit"
         id="greed"
         aria-label="Open Greed card"
-        onclick="openCard('card-greed.png')">
+        onclick="openCard('card-greed.png', 'greed')">
     </button>
 
 </main>
+
+<div class="secret-message" id="secretMessage">
+    Здесь есть кое-что еще, на что можно нажать.
+    Найдешь, что это?
+</div>
 
 <!-- Всплывающее окно -->
 <div
@@ -263,9 +299,54 @@ body {
 
 <script>
 
-// Открытие игральной карты
 
-function openCard(image) {
+const STORAGE_KEY = "christmasOpenedGifts";
+
+// Получаем сохранённый прогресс
+function getOpenedGifts() {
+    try {
+        return JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+    } catch {
+        return [];
+    }
+}
+
+// Отмечаем подарок открытым
+function markGiftOpened(gift) {
+    const opened = getOpenedGifts();
+
+    if (!opened.includes(gift)) {
+        opened.push(gift);
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(opened)
+        );
+    }
+
+    checkAllGifts();
+}
+
+// Проверяем, открыты ли все подарки
+function checkAllGifts() {
+    const opened = getOpenedGifts();
+
+    if (
+        opened.includes("wraith") &&
+        opened.includes("greed") &&
+        opened.includes("spotify")
+    ) {
+        document
+            .getElementById("secretMessage")
+            .classList.add("visible");
+    }
+}
+
+// Открытие игральной карты
+function openCard(image, gift) {
+    markGiftOpened(gift);
+
     const modal = document.getElementById("cardModal");
     const modalImage = document.getElementById("modalImage");
 
@@ -277,7 +358,6 @@ function openCard(image) {
 }
 
 // Закрытие карты
-
 function closeCard() {
     const modal = document.getElementById("cardModal");
 
@@ -288,7 +368,6 @@ function closeCard() {
 }
 
 // Закрытие клавишей Escape
-
 document.addEventListener("keydown", function(event) {
     if (event.key === "Escape") {
         closeCard();
@@ -296,14 +375,18 @@ document.addEventListener("keydown", function(event) {
 });
 
 // Открытие Spotify
-
 function openSpotify() {
+    markGiftOpened("spotify");
+
     window.open(
         "https://open.spotify.com/playlist/4rJg1d9AOADbHHhIcK7WFP?si=0PfBEGXtTRef85aVIm_vVw&utm_source=copy-link&pi=Cpi2BZsQRymkV",
         "_blank",
         "noopener,noreferrer"
     );
 }
+
+// Проверяем прогресс при загрузке страницы
+checkAllGifts();
 
 </script>
 
