@@ -232,6 +232,70 @@ body {
     }
 }
 
+/* Скрытая кнопка на слове Billy */
+
+.billy-secret {
+    position: absolute;
+    z-index: 10;
+    left: 9%;
+    top: 12.5%;
+    width: 11%;
+    height: 3%;
+    border: none;
+    background: transparent;
+    cursor: default;
+    padding: 0;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.billy-secret:focus {
+    outline: none;
+}
+
+/* Секретное сообщение */
+
+.note-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0, 0, 0, 0.78);
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+.note-modal.open {
+    display: flex;
+}
+
+.note-content {
+    position: relative;
+    width: min(90vw, 520px);
+    padding: 45px 35px;
+    background: #eee2c9;
+    color: #493a2d;
+    font-family: Georgia, serif;
+    font-size: clamp(18px, 3vw, 23px);
+    line-height: 1.65;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    animation: cardAppear 0.35s ease;
+}
+
+.note-close {
+    position: absolute;
+    top: 8px;
+    right: 13px;
+    border: none;
+    background: transparent;
+    color: #493a2d;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+
 </style>
 </head>
 
@@ -245,6 +309,13 @@ body {
         src="background.png"
         alt="Christmas room"
     >
+
+<!-- Скрытая кнопка на слове Billy -->
+<button
+    class="billy-secret"
+    aria-label=" "
+    onclick="openNote()">
+</button>
 
     <!-- Левый красный подарок: WRAITH -->
     <button
@@ -275,6 +346,29 @@ body {
 <div class="secret-message" id="secretMessage">
     Здесь есть кое-что еще, на что можно нажать.
     Найдешь, что это?
+</div>
+
+<!-- Секретное сообщение -->
+<div
+    class="note-modal"
+    id="noteModal"
+    onclick="closeNote()">
+
+    <div
+        class="note-content"
+        onclick="event.stopPropagation()">
+
+        <button
+            class="note-close"
+            onclick="closeNote()">
+            ×
+        </button>
+
+        @smnsmhw. Это предложение, а не обязательство.
+        Не захочешь -- не пиши. В конце концов,
+        я не знаю, нашел ли ты эту кнопку.
+
+    </div>
 </div>
 
 <!-- Всплывающее окно -->
@@ -371,6 +465,7 @@ function closeCard() {
 document.addEventListener("keydown", function(event) {
     if (event.key === "Escape") {
         closeCard();
+        closeNote();
     }
 });
 
@@ -387,6 +482,27 @@ function openSpotify() {
 
 // Проверяем прогресс при загрузке страницы
 checkAllGifts();
+
+// Открытие секретного сообщения
+
+function openNote() {
+    document.getElementById("noteModal")
+        .classList.add("open");
+
+    document.body.style.overflow = "hidden";
+}
+
+// Закрытие секретного сообщения
+
+function closeNote() {
+    document.getElementById("noteModal")
+        .classList.remove("open");
+
+    document.body.style.overflow = "";
+}
+
+// Закрытие клавишей Escape
+
 
 </script>
 
