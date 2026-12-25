@@ -2,49 +2,310 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Christmas</title>
+<title>Christmas</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        html {
-            width: 100%;
-            min-height: 100%;
-        }
+html {
+    width: 100%;
+    min-height: 100%;
+}
 
-        body {
-            width: 100%;
-            min-height: 100vh;
-            background-color: #d8c5a1;
-            overflow-x: hidden;
-            overflow-y: auto;
-        }
+body {
+    width: 100%;
+    min-height: 100vh;
+    background: #d8c5a1;
+    overflow-x: hidden;
+}
 
-        .room {
-            width: 100%;
-            min-height: 100vh;
-        }
+.scene {
+    position: relative;
+    width: 100%;
+}
 
-        .room img {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-    </style>
+.scene img.background {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Кликабельные подарки */
+
+.gift-hit {
+    position: absolute;
+    z-index: 5;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    border-radius: 20px;
+    transition: transform 0.2s ease;
+}
+
+.gift-hit::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 25px;
+    background: radial-gradient(
+        ellipse,
+        rgba(255, 220, 130, 0.5),
+        transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.gift-hit:hover::after,
+.gift-hit:focus-visible::after {
+    opacity: 1;
+}
+
+.gift-hit:hover {
+    transform: scale(1.04);
+}
+
+.gift-hit:focus-visible {
+    outline: 2px solid #e8c77d;
+    outline-offset: 3px;
+}
+
+.gift-hit:active {
+    transform: scale(0.96);
+}
+
+/* Координаты подарков */
+
+#wraith {
+    left: 49%;
+    top: 78%;
+    width: 20%;
+    height: 12%;
+}
+
+#spotify {
+    left: 68%;
+    top: 76%;
+    width: 17%;
+    height: 14%;
+}
+
+#greed {
+    left: 82%;
+    top: 78%;
+    width: 18%;
+    height: 12%;
+}
+
+/* Подсказка на сенсорных экранах */
+
+@media (hover: none) {
+    .gift-hit::after {
+        opacity: 0.16;
+        animation: giftHint 3s ease-in-out infinite;
+    }
+}
+
+@keyframes giftHint {
+    0%, 100% { opacity: 0.08; }
+    50% { opacity: 0.3; }
+}
+
+/* Окно с картой */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.82);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal.open {
+    display: flex;
+}
+
+.modal-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: cardAppear 0.35s ease;
+}
+
+.modal-card img {
+    display: block;
+    max-width: 90vw;
+    max-height: 88vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 30px rgba(0,0,0,0.5));
+}
+
+.close {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 110;
+    transition: background 0.2s;
+}
+
+.close:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.88);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 600px) {
+    .modal {
+        padding: 12px;
+    }
+
+    .modal-card img {
+        max-width: 94vw;
+        max-height: 82vh;
+    }
+
+    .close {
+        top: 12px;
+        right: 12px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <main class="room">
-        <img src="background.png" alt="Christmas room">
-    </main>
+<main class="scene">
+
+    <!-- Основная иллюстрация -->
+    <img
+        class="background"
+        src="background.png"
+        alt="Christmas room"
+    >
+
+    <!-- Левый красный подарок: WRAITH -->
+    <button
+        class="gift-hit"
+        id="wraith"
+        aria-label="Open Wraith card"
+        onclick="openCard('card-wraith.png')">
+    </button>
+
+    <!-- Зелёный подарок: Spotify -->
+    <button
+        class="gift-hit"
+        id="spotify"
+        aria-label="Open Spotify playlist"
+        onclick="openSpotify()">
+    </button>
+
+    <!-- Правый красный подарок: GREED -->
+    <button
+        class="gift-hit"
+        id="greed"
+        aria-label="Open Greed card"
+        onclick="openCard('card-greed.png')">
+    </button>
+
+</main>
+
+<!-- Всплывающее окно -->
+<div
+    class="modal"
+    id="cardModal"
+    onclick="closeCard()"
+    aria-hidden="true">
+
+    <button
+        class="close"
+        aria-label="Close"
+        onclick="closeCard()">
+        ×
+    </button>
+
+    <div class="modal-card" onclick="event.stopPropagation()">
+        <img id="modalImage" src="" alt="Playing card">
+    </div>
+
+</div>
+
+<script>
+
+// Открытие игральной карты
+
+function openCard(image) {
+    const modal = document.getElementById("cardModal");
+    const modalImage = document.getElementById("modalImage");
+
+    modalImage.src = image;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+
+    document.body.style.overflow = "hidden";
+}
+
+// Закрытие карты
+
+function closeCard() {
+    const modal = document.getElementById("cardModal");
+
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+
+    document.body.style.overflow = "";
+}
+
+// Закрытие клавишей Escape
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeCard();
+    }
+});
+
+// Открытие Spotify
+
+function openSpotify() {
+    window.open(
+        "https://open.spotify.com/playlist/4rJg1d9AOADbHHhIcK7WFP?si=0PfBEGXtTRef85aVIm_vVw&utm_source=copy-link&pi=Cpi2BZsQRymkV",
+        "_blank",
+        "noopener,noreferrer"
+    );
+}
+
+</script>
 
 </body>
 </html>
